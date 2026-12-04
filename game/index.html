@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ECHO PROSPECTOR — 40 signals, 12 wrecks, 1 habitable planet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #02040a;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #cfe9f5; }
+  #game { position: fixed; inset: 0; display: block; }
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  #topbar { position: absolute; top: 0; left: 0; right: 0; height: 46px;
+    display: flex; align-items: center; gap: 18px; padding: 0 16px;
+    background: linear-gradient(rgba(3,8,18,0.88), rgba(3,8,18,0.55) 80%, transparent);
+    border-bottom: 1px solid rgba(110,231,255,0.18); }
+  .brand { font-weight: 800; letter-spacing: 3px; font-size: 15px; color: #fff; line-height: 1.1; }
+  .brand small { color: #6ee7ff; font-weight: 600; letter-spacing: 2px; font-size: 10px; display: block; }
+  #objective { flex: 1; text-align: center; font-family: ui-monospace, Consolas, monospace;
+    font-size: 12px; letter-spacing: 1px; color: #ffc46b; }
+  .stats { display: flex; gap: 16px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; white-space: nowrap; }
+  .stats b { color: #6ee7ff; font-weight: 700; }
+  .stats span { color: #7d9db0; }
+  #logpanel { position: absolute; left: 14px; top: 58px; width: 248px; max-height: 48vh;
+    overflow: hidden; background: rgba(4,10,20,0.72); border: 1px solid rgba(110,231,255,0.22);
+    border-radius: 6px; padding: 8px 10px; }
+  #logpanel::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26px;
+    background: linear-gradient(transparent, rgba(4,10,20,0.92)); pointer-events: none; }
+  .lp-head { font-size: 10px; letter-spacing: 2px; color: #6ee7ff;
+    border-bottom: 1px solid rgba(110,231,255,0.2); padding-bottom: 5px; margin-bottom: 6px; }
+  .le { margin-bottom: 5px; }
+  .le-h { font-size: 11px; }
+  .le-h span { color: #7d9db0; font-family: ui-monospace, Consolas, monospace; margin-right: 6px; }
+  .le-h b { color: #eaf6ff; font-weight: 600; }
+  .le-t { font-size: 11px; line-height: 1.4; color: #a9c6d6; margin-top: 1px; }
+  #bottombar { position: absolute; left: 14px; bottom: 14px; right: 212px; height: 52px;
+    display: flex; align-items: center; gap: 18px; background: rgba(4,10,20,0.72);
+    border: 1px solid rgba(110,231,255,0.22); border-radius: 6px; padding: 0 14px; }
+  .meter { display: flex; align-items: center; gap: 8px; font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+  .meter .lbl { color: #7d9db0; letter-spacing: 1px; }
+  .bar { width: 110px; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 4px; }
+  #hull-fill { background: #7be495; }
+  #fuel-fill { background: #6ee7ff; }
+  #ping-pips { display: flex; gap: 5px; }
+  #ping-pips i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.14); }
+  #ping-pips i.on { background: #6ee7ff; box-shadow: 0 0 6px #6ee7ff; }
+  #stat-speed, #stat-pos { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: #a9c6d6; white-space: nowrap; }
+  #hint { margin-left: auto; font-size: 10px; color: #7d9db0; letter-spacing: 0.5px; white-space: nowrap; }
+  #minimap { position: absolute; right: 14px; bottom: 14px; width: 180px; height: 136px;
+    border: 1px solid rgba(110,231,255,0.3); border-radius: 6px; background: #04101d; }
+  #maplabel { position: absolute; right: 20px; bottom: 154px; font-size: 10px; letter-spacing: 2px; color: #6ee7ff; }
+  #toast { position: absolute; top: 62px; left: 50%; transform: translateX(-50%);
+    font-family: ui-monospace, Consolas, monospace; font-size: 13px; letter-spacing: 1px;
+    color: #ffe9c4; background: rgba(4,10,20,0.8); border: 1px solid rgba(255,196,107,0.4);
+    padding: 7px 16px; border-radius: 20px; opacity: 0; transition: opacity 0.4s; white-space: nowrap; }
+  #overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .card { pointer-events: none; text-align: center; background: rgba(3,8,18,0.88);
+    border: 1px solid rgba(110,231,255,0.35); border-radius: 10px; padding: 34px 48px; max-width: 640px; }
+  .kicker { font-size: 11px; letter-spacing: 3px; color: #6ee7ff; margin-bottom: 12px; }
+  h1 { font-size: 52px; line-height: 1.02; letter-spacing: 6px; color: #fff; margin-bottom: 10px; }
+  .twist { font-size: 16px; color: #ffc46b; font-style: italic; margin-bottom: 14px; }
+  .facts { font-family: ui-monospace, Consolas, monospace; font-size: 13px; letter-spacing: 1px; color: #7be495; margin-bottom: 16px; }
+  .controls { font-size: 12px; line-height: 1.7; color: #a9c6d6; margin-bottom: 18px; }
+  .go { font-family: ui-monospace, Consolas, monospace; font-size: 13px; letter-spacing: 2px; color: #6ee7ff; animation: blink 1.6s infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .stats-grid { display: flex; gap: 26px; justify-content: center; margin: 16px 0 20px; }
+  .stats-grid div { font-family: ui-monospace, Consolas, monospace; }
+  .stats-grid b { display: block; font-size: 26px; color: #6ee7ff; }
+  .stats-grid span { font-size: 10px; letter-spacing: 2px; color: #7d9db0; }
+  .win h1 { color: #7be495; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+  <div id="topbar">
+    <div class="brand">ECHO PROSPECTOR<small>MERIDIAN SECTOR · SOL 214</small></div>
+    <div id="objective">FIND AURELIA — THE HABITABLE WORLD</div>
+    <div class="stats">
+      <div><span>TIME </span><b id="stat-time">00:00</b></div>
+      <div><span>FOUND </span><b id="stat-found">0/40</b></div>
+      <div><span>SALVAGE </span><b id="stat-salvage">0</b></div>
+    </div>
+  </div>
+  <div id="logpanel"><div class="lp-head">DISCOVERY LOG — MERIDIAN SECTOR</div><div id="logentries"></div></div>
+  <div id="bottombar">
+    <div class="meter"><span class="lbl">HULL</span><div class="bar"><i id="hull-fill" style="width:100%"></i></div></div>
+    <div class="meter"><span class="lbl">FUEL</span><div class="bar"><i id="fuel-fill" style="width:100%"></i></div></div>
+    <div class="meter"><span class="lbl">PINGS</span><div id="ping-pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+    <div id="stat-speed">0 u/s</div>
+    <div id="stat-pos">320, 1600</div>
+    <div id="hint">WASD thrust · MOUSE steer · SPACE ping · P pause · M sound</div>
+  </div>
+  <div id="maplabel">SECTOR MAP</div>
+  <canvas id="minimap" width="180" height="136"></canvas>
+  <div id="toast"></div>
+  <div id="overlay"></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

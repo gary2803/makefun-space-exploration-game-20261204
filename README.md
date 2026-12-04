@@ -1,5 +1,11 @@
 # ECHO PROSPECTOR — 40 signals, 12 wrecks, 1 habitable planet
 
+[![make.fun · best-space-exploration-game-20261204-1200](https://make.fun/badge/best-space-exploration-game-20261204-1200.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+[![rank](https://make.fun/badge/best-space-exploration-game-20261204-1200/gary2803/makefun-space-exploration-game-20261204/rank.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+[![reward](https://make.fun/badge/best-space-exploration-game-20261204-1200/gary2803/makefun-space-exploration-game-20261204/reward.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+
+Entered in [make.fun's "Make the best space exploration game" bounty](https://make.fun/bounty/best-space-exploration-game-20261204-1200) ($175 in USDC).
+
 A complete, original space exploration game for the make.fun bounty
 "Make the best space exploration game" (best-space-exploration-game-20261204-1200).
 
@@ -44,7 +50,7 @@ Deterministic setups, all real renders of the live game:
   right, the capital ship lower-left, a sonar ring reaching for the planet
 - `2-midgame.jpg` — `?shot=midgame&seed=1`: mid-sector, rings expanding,
   wrecks revealed
-- `3-log.jpg` — `?shot=log&seed=1`: the discovery log full of entries
+- `3-salvage.jpg` — `?shot=salvage&seed=1`: salvage beam hauling from a wreck (SALVAGE +43 — ISV KESTREL)
 - `4-win.jpg` — `?shot=win&seed=1`: mission complete over AURELIA
 
 ## Files

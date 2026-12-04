@@ -1,3 +1,10 @@
+// ---- ECHO PROSPECTOR (best-space-exploration-game-20261204-1200) ----
+// A sonar fog-of-war space exploration game: the ship's sensors are dead, so sonar pings light
+// the dark sector and every scan writes a dated discovery log. The sector hides 40 signals —
+// 12 wrecks, 10 anomalies, 8 supply caches, 5 beacons, 4 lost-fleet story ships — and one
+// habitable planet, AURELIA, whose discovery ends the run. This file hands that game in: it
+// copies game/ and screenshots/ beside it to /output and writes /output/dossier.json, the
+// summary the judge reads, with the vendored make.fun library.
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -21,6 +28,26 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// ---- entry readiness guard (ECHO PROSPECTOR) ----
+// The judge's first screenshot is the cover and the dossier lists every screenshot, so refuse
+// to build a half-ready entry here, locally, instead of handing in a broken one: the game page
+// must exist and screenshots/ must hold exactly the 3 or 4 real renders the entry ships.
+function checkEntryReady(): void {
+  const problems: string[] = [];
+  if (!existsSync(join(here, 'game', 'index.html'))) problems.push('game/index.html is missing (the page a browser opens)');
+  const shotsDir = join(here, 'screenshots');
+  if (!existsSync(shotsDir)) problems.push('screenshots/ is missing (it holds the 3 or 4 real renders)');
+  else {
+    const shots = readdirSync(shotsDir).filter((name) => !name.startsWith('.'));
+    if (shots.length < 3 || shots.length > 4) problems.push(`screenshots/ holds ${shots.length} files (the entry ships 3 or 4): ${shots.join(', ') || 'none'}`);
+  }
+  if (problems.length > 0) {
+    console.error(['main.ts: entry not ready, nothing handed in:', ...problems.map((p) => `  ${p}`)].join('\n'));
+    process.exit(1);
+  }
+}
+checkEntryReady();
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
